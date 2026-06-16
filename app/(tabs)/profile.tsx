@@ -102,7 +102,7 @@ function makeStyles(width: number) {
         flex: 1,
       },
       content: {
-        paddingHorizontal: scale(5),
+        paddingHorizontal: scale(24),
         paddingTop: scale(91),
         paddingBottom: scale(28),
       },
@@ -154,7 +154,7 @@ function makeStyles(width: number) {
       preview: {
         color: colors.credit,
         fontSize: scale(25),
-        fontWeight: '900',
+        fontWeight: '400',
         letterSpacing: 0,
         lineHeight: scale(34),
         marginTop: scale(11),

@@ -12,6 +12,7 @@ export type JournalBadge = {
 export type JournalEntry = {
   id: string;
   date: string;
+  badgeMethod: 'manual' | 'ai';
   preview: string;
   happiest: string;
   mind: string;
@@ -22,6 +23,7 @@ export const journalEntries: JournalEntry[] = [
   {
     id: '2026-06-15',
     date: 'June 15, 2026',
+    badgeMethod: 'ai',
     preview: 'Today I felt happiest when I cooked dinner from scratch...',
     happiest:
       "Today I felt happiest when I cooked dinner from scratch, video-called my sister, and finally finished the book I’d been reading for weeks.",
@@ -47,6 +49,7 @@ export const journalEntries: JournalEntry[] = [
   {
     id: '2026-06-14',
     date: 'June 14, 2026',
+    badgeMethod: 'manual',
     preview: 'A friend reached out after a long time, it made my whole day...',
     happiest:
       'A friend reached out after a long time, it made my whole day feel warmer and easier.',
@@ -65,6 +68,7 @@ export const journalEntries: JournalEntry[] = [
   {
     id: '2026-06-13',
     date: 'June 13, 2026',
+    badgeMethod: 'ai',
     preview: 'Walked through the park and noticed how beautiful the light was...',
     happiest:
       'Walked through the park and noticed how beautiful the light was through the trees.',
@@ -90,6 +94,7 @@ export const journalEntries: JournalEntry[] = [
   {
     id: '2026-06-12',
     date: 'June 12, 2026',
+    badgeMethod: 'manual',
     preview: 'Finished a project I had been putting off for weeks...',
     happiest:
       'Finished a project I had been putting off for weeks and felt lighter afterward.',

@@ -1,4 +1,4 @@
-# Welcome to your Expo app 👋
+# This is Echo 
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
@@ -25,26 +25,23 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
-## Get a fresh project
+## Why Echo?
+Most tools tell you what you can do, this one tells you who you are. 
 
-When you're ready, run:
+We live in a world where we are constantly measured by our grades, achievements, skills, and productivity. As a result, many young people know what they can do, but struggle to answer a much deeper question: Who am I beyond my achievements?
 
-```bash
-npm run reset-project
-```
+That's where Echo comes in, an AI-powered self-discovery app that helps users better understand and develop their character over time.
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Based on the survey I conducted, **96%** of young participants seek to learn more about themselves as they believe understanding their charatcers is an important part to their growth, and **67%** of them would love to try using an AI-powered tool to help them dicover the charatcer strengths they may have overlooked. 
 
-## Learn more
+But with Echo, it visualizes how these character strengths emerge and evolve, allowing users to see their growth not through achievements, but through who they are becoming.
 
-To learn more about developing your project with Expo, look at the following resources:
+## How Echo thinks of character?
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+**Character is more than simply individual achievement.** It’s the intersection of our thoughts, our feelings, and our behaviors. 
 
-## Join the community
+Character is the aggregate of who we are; it’s “what’s inside every one of us.”
 
-Join our community of developers creating universal apps.
+Echo believes character is never fixed, it's growing with us. 
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Echo will be a growing mirror where you can can see yourself improve and envolve a little every single day. 

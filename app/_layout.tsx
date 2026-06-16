@@ -18,6 +18,7 @@ export default function RootLayout() {
       <JournalDraftsProvider>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="badges/pick" options={{ headerShown: false }} />
           <Stack.Screen name="journal/[prompt]" options={{ headerShown: false }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
         </Stack>

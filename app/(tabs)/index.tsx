@@ -74,7 +74,11 @@ export default function HomeScreen() {
         ))}
 
         <View style={styles.actions}>
-          <Pressable style={[styles.actionButton, styles.pickButton]}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/badges/pick')}
+            style={[styles.actionButton, styles.pickButton]}
+          >
             <Text style={styles.pickButtonText}>Pick badges{'\n'}myself</Text>
           </Pressable>
           <Pressable style={[styles.actionButton, styles.revealButton]}>

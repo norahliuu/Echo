@@ -2,8 +2,10 @@ import {
   PlayfairDisplay_700Bold,
   useFonts,
 } from '@expo-google-fonts/playfair-display';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,9 +14,25 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { journalEntries } from '@/constants/journal-entries';
+import { useJournalDrafts } from '@/contexts/journal-drafts';
+
 const DESIGN_WIDTH = 572;
 const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-type DayTone = 'coral' | 'gold' | 'cream' | 'muted' | 'dark';
+const monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 const chartPoints = [
   { x: 20, y: 108 },
   { x: 92, y: 86 },
@@ -24,39 +42,6 @@ const chartPoints = [
   { x: 380, y: 42 },
   { x: 416, y: 0 },
 ];
-const days: { day: string; tone: DayTone }[] = [
-  { day: '1', tone: 'coral' },
-  { day: '2', tone: 'coral' },
-  { day: '3', tone: 'gold' },
-  { day: '4', tone: 'cream' },
-  { day: '5', tone: 'coral' },
-  { day: '6', tone: 'coral' },
-  { day: '7', tone: 'gold' },
-  { day: '8', tone: 'coral' },
-  { day: '9', tone: 'gold' },
-  { day: '10', tone: 'coral' },
-  { day: '11', tone: 'coral' },
-  { day: 'flame', tone: 'dark' },
-  { day: '13', tone: 'cream' },
-  { day: '14', tone: 'cream' },
-  { day: '15', tone: 'cream' },
-  { day: '16', tone: 'muted' },
-  { day: '17', tone: 'muted' },
-  { day: '18', tone: 'muted' },
-  { day: '19', tone: 'muted' },
-  { day: '20', tone: 'muted' },
-  { day: '21', tone: 'muted' },
-  { day: '22', tone: 'muted' },
-  { day: '23', tone: 'muted' },
-  { day: '24', tone: 'muted' },
-  { day: '25', tone: 'muted' },
-  { day: '26', tone: 'muted' },
-  { day: '27', tone: 'muted' },
-  { day: '28', tone: 'muted' },
-  { day: '29', tone: 'muted' },
-  { day: '30', tone: 'muted' },
-];
-
 const colors = {
   cream: '#fcf8e8',
   panel: '#fbeed9',
@@ -64,29 +49,48 @@ const colors = {
   deepBrown: '#4b2600',
   gold: '#ffc970',
   orange: '#e25d35',
-  coral: '#f29578',
+  red: '#f29578',
   mutedText: '#a1a2a0',
   divider: '#f0d7bd',
 };
 
 export default function CalendarScreen() {
+  const today = useMemo(() => new Date(), []);
+  const { drafts } = useJournalDrafts();
+  const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
+  const [selectedYear, setSelectedYear] = useState(today.getFullYear());
+  const [picker, setPicker] = useState<'month' | 'year' | null>(null);
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
   const [fontsLoaded] = useFonts({
     PlayfairDisplay_700Bold,
   });
+  const entryMethodByDate = useMemo(
+    () =>
+      new Map(
+        journalEntries.map((entry) => [entry.id, entry.badgeMethod] as const)
+      ),
+    []
+  );
+  const calendarDays = useMemo(
+    () => getCalendarDays(selectedYear, selectedMonth, today),
+    [selectedMonth, selectedYear, today]
+  );
+  const yearOptions = useMemo(
+    () => getYearOptions(today.getFullYear()),
+    [today]
+  );
+  const hasTodayDraft = Object.values(drafts).some(
+    (draft) => draft.trim().length > 0
+  );
+  const streakDays = useMemo(
+    () => getCurrentStreak(today, hasTodayDraft),
+    [hasTodayDraft, today]
+  );
 
   if (!fontsLoaded) {
     return <SafeAreaView edges={['top']} style={styles.screen} />;
   }
-
-  const dayToneStyles = {
-    coral: styles.day_coral,
-    gold: styles.day_gold,
-    cream: styles.day_cream,
-    muted: styles.day_muted,
-    dark: styles.day_dark,
-  };
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
@@ -146,9 +150,34 @@ export default function CalendarScreen() {
         </View>
 
         <View style={styles.monthHeader}>
-          <Text style={styles.arrow}>‹</Text>
-          <Text style={styles.monthTitle}>June 2026</Text>
-          <Text style={styles.arrow}>›</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => shiftMonth(-1, selectedYear, selectedMonth, setSelectedYear, setSelectedMonth)}
+            style={styles.arrowButton}
+          >
+            <Text style={styles.arrow}>‹</Text>
+          </Pressable>
+          <View style={styles.monthPickerRow}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setPicker('month')}
+            >
+              <Text style={styles.monthTitle}>{monthNames[selectedMonth]}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setPicker('year')}
+            >
+              <Text style={styles.monthTitle}>{selectedYear}</Text>
+            </Pressable>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => shiftMonth(1, selectedYear, selectedMonth, setSelectedYear, setSelectedMonth)}
+            style={styles.arrowButton}
+          >
+            <Text style={styles.arrow}>›</Text>
+          </Pressable>
         </View>
 
         <View style={styles.weekdayRow}>
@@ -160,27 +189,218 @@ export default function CalendarScreen() {
         </View>
 
         <View style={styles.dayGrid}>
-          {days.map((item) => (
+          {calendarDays.map((item) => (
             <View
-              key={item.day}
-              style={[styles.dayTile, dayToneStyles[item.tone]]}
+              key={item.key}
+              style={[
+                styles.dayTile,
+                item.day ? styles.day_default : styles.day_empty,
+                item.dateKey && entryMethodByDate.get(item.dateKey) === 'manual'
+                  ? styles.day_manual
+                  : null,
+                item.dateKey && entryMethodByDate.get(item.dateKey) === 'ai'
+                  ? styles.day_ai
+                  : null,
+                item.isFuture && styles.day_future,
+              ]}
             >
-              <Text
-                style={[
-                  styles.dayText,
-                  item.tone === 'dark' && styles.dayTextDark,
-                  item.tone === 'muted' && styles.dayTextMuted,
-                ]}
-              >
-                {item.day === 'flame' ? '♨' : item.day}
-              </Text>
+              {item.day ? (
+                <Text
+                  style={[
+                    styles.dayText,
+                    item.isFuture && styles.dayTextMuted,
+                  ]}
+                >
+                  {item.day}
+                </Text>
+              ) : null}
             </View>
           ))}
         </View>
 
-        <Text style={styles.streak}>12-day streak this month</Text>
+        <Text style={styles.streak}>{streakDays}-day streak</Text>
       </ScrollView>
+
+      <PickerModal
+        onClose={() => setPicker(null)}
+        onSelectMonth={(month) => {
+          setSelectedMonth(month);
+          setPicker(null);
+        }}
+        onSelectYear={(year) => {
+          setSelectedYear(year);
+          setPicker(null);
+        }}
+        picker={picker}
+        selectedMonth={selectedMonth}
+        selectedYear={selectedYear}
+        styles={styles}
+        years={yearOptions}
+      />
     </SafeAreaView>
+  );
+}
+
+type CalendarDay = {
+  dateKey?: string;
+  day?: number;
+  isFuture?: boolean;
+  key: string;
+};
+
+function getCalendarDays(year: number, month: number, today: Date): CalendarDay[] {
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: CalendarDay[] = Array.from({ length: firstDay }, (_, index) => ({
+    key: `empty-${year}-${month}-${index}`,
+  }));
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = new Date(year, month, day);
+    const dateKey = formatDateKey(date);
+
+    cells.push({
+      dateKey,
+      day,
+      isFuture: startOfDay(date).getTime() > startOfDay(today).getTime(),
+      key: dateKey,
+    });
+  }
+
+  while (cells.length % 7 !== 0) {
+    cells.push({ key: `trailing-${year}-${month}-${cells.length}` });
+  }
+
+  return cells;
+}
+
+function getYearOptions(currentYear: number) {
+  return Array.from({ length: 9 }, (_, index) => currentYear - 4 + index);
+}
+
+function getCurrentStreak(today: Date, hasTodayDraft: boolean) {
+  const entryDates = new Set(journalEntries.map((entry) => entry.id));
+  const todayKey = formatDateKey(today);
+
+  if (hasTodayDraft) {
+    entryDates.add(todayKey);
+  }
+
+  let streak = 0;
+  const cursor = startOfDay(today);
+
+  while (entryDates.has(formatDateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
+}
+
+function shiftMonth(
+  amount: number,
+  year: number,
+  month: number,
+  setYear: (year: number) => void,
+  setMonth: (month: number) => void
+) {
+  const next = new Date(year, month + amount, 1);
+  setYear(next.getFullYear());
+  setMonth(next.getMonth());
+}
+
+function formatDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getDate()}`.padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}
+
+function startOfDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function PickerModal({
+  onClose,
+  onSelectMonth,
+  onSelectYear,
+  picker,
+  selectedMonth,
+  selectedYear,
+  styles,
+  years,
+}: {
+  onClose: () => void;
+  onSelectMonth: (month: number) => void;
+  onSelectYear: (year: number) => void;
+  picker: 'month' | 'year' | null;
+  selectedMonth: number;
+  selectedYear: number;
+  styles: ReturnType<typeof makeStyles>;
+  years: number[];
+}) {
+  return (
+    <Modal
+      animationType="fade"
+      onRequestClose={onClose}
+      transparent
+      visible={picker !== null}
+    >
+      <Pressable style={styles.modalBackdrop} onPress={onClose}>
+        <Pressable style={styles.pickerPanel}>
+          <Text style={styles.pickerTitle}>
+            Select {picker === 'month' ? 'month' : 'year'}
+          </Text>
+          <ScrollView
+            contentContainerStyle={styles.pickerList}
+            showsVerticalScrollIndicator={false}
+          >
+            {picker === 'month'
+              ? monthNames.map((month, index) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={month}
+                    onPress={() => onSelectMonth(index)}
+                    style={[
+                      styles.pickerOption,
+                      selectedMonth === index && styles.pickerOptionActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.pickerOptionText,
+                        selectedMonth === index && styles.pickerOptionTextActive,
+                      ]}
+                    >
+                      {month}
+                    </Text>
+                  </Pressable>
+                ))
+              : years.map((year) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={year}
+                    onPress={() => onSelectYear(year)}
+                    style={[
+                      styles.pickerOption,
+                      selectedYear === year && styles.pickerOptionActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.pickerOptionText,
+                        selectedYear === year && styles.pickerOptionTextActive,
+                      ]}
+                    >
+                      {year}
+                    </Text>
+                  </Pressable>
+                ))}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -331,11 +551,22 @@ function makeStyles(width: number) {
         justifyContent: 'space-between',
         marginTop: scale(38),
       },
+      arrowButton: {
+        alignItems: 'center',
+        height: scale(44),
+        justifyContent: 'center',
+        width: scale(44),
+      },
       arrow: {
         color: '#965310',
         fontSize: scale(30),
         fontWeight: '900',
         lineHeight: scale(36),
+      },
+      monthPickerRow: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: scale(11),
       },
       monthTitle: {
         color: colors.brown,
@@ -371,20 +602,20 @@ function makeStyles(width: number) {
         justifyContent: 'center',
         width: tile,
       },
-      day_coral: {
-        backgroundColor: colors.coral,
+      day_empty: {
+        opacity: 0,
       },
-      day_gold: {
+      day_default: {
+        backgroundColor: '#fff4e4',
+      },
+      day_manual: {
         backgroundColor: colors.gold,
       },
-      day_cream: {
-        backgroundColor: '#fff4e4',
+      day_ai: {
+        backgroundColor: colors.red,
       },
-      day_muted: {
+      day_future: {
         backgroundColor: '#fff4e4',
-      },
-      day_dark: {
-        backgroundColor: colors.deepBrown,
       },
       dayText: {
         color: colors.brown,
@@ -406,6 +637,52 @@ function makeStyles(width: number) {
         letterSpacing: 0,
         marginTop: scale(19),
         textAlign: 'center',
+      },
+      modalBackdrop: {
+        alignItems: 'center',
+        backgroundColor: 'rgba(59, 31, 5, 0.28)',
+        flex: 1,
+        justifyContent: 'center',
+        paddingHorizontal: scale(36),
+      },
+      pickerPanel: {
+        backgroundColor: colors.cream,
+        borderRadius: scale(18),
+        maxHeight: scale(430),
+        paddingHorizontal: scale(18),
+        paddingVertical: scale(18),
+        width: '100%',
+      },
+      pickerTitle: {
+        color: colors.brown,
+        fontFamily: 'PlayfairDisplay_700Bold',
+        fontSize: scale(28),
+        letterSpacing: 0,
+        lineHeight: scale(35),
+        marginBottom: scale(12),
+        textAlign: 'center',
+      },
+      pickerList: {
+        gap: scale(8),
+        paddingBottom: scale(4),
+      },
+      pickerOption: {
+        alignItems: 'center',
+        borderRadius: scale(12),
+        minHeight: scale(49),
+        justifyContent: 'center',
+      },
+      pickerOptionActive: {
+        backgroundColor: colors.deepBrown,
+      },
+      pickerOptionText: {
+        color: colors.brown,
+        fontSize: scale(23),
+        fontWeight: '800',
+        letterSpacing: 0,
+      },
+      pickerOptionTextActive: {
+        color: '#fff8eb',
       },
     }),
   };

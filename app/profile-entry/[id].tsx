@@ -171,7 +171,7 @@ function makeStyles(width: number) {
       body: {
         color: colors.brown,
         fontSize: scale(29),
-        fontWeight: '800',
+        fontWeight: '400',
         letterSpacing: 0,
         lineHeight: scale(43),
       },
@@ -212,7 +212,7 @@ function makeStyles(width: number) {
       noteBody: {
         color: colors.brown,
         fontSize: scale(26),
-        fontWeight: '800',
+        fontWeight: '400',
         letterSpacing: 0,
         lineHeight: scale(37),
       },
