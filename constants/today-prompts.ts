@@ -16,15 +16,15 @@ export const todayPrompts: TodayPrompt[] = [
   },
   {
     id: 'mind',
-    title: "What's been on your mind?",
+    title: 'What concern has been on your mind today?',
     subtitle: "Take your time — write as much or as little as you'd like",
-    placeholder: "I've been thinking about...",
+    placeholder: "I've been concerned about...",
   },
   {
     id: 'bothered',
-    title: 'One thing that bothered you',
+    title: 'Some thoughts ...',
     subtitle: "Take your time — write as much or as little as you'd like",
-    placeholder: 'Something that bothered me was...',
+    placeholder: 'Some thoughts I want to write down...',
   },
 ];
 

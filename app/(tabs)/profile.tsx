@@ -15,7 +15,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { JournalEntry, journalEntries } from '@/constants/journal-entries';
+import { JournalEntry } from '@/constants/journal-entries';
+import { useJournalDrafts } from '@/contexts/journal-drafts';
 
 const DESIGN_WIDTH = 572;
 
@@ -27,6 +28,7 @@ const colors = {
 };
 
 export default function ProfileScreen() {
+  const { allEntries } = useJournalDrafts();
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
   const [fontsLoaded] = useFonts({
@@ -47,7 +49,7 @@ export default function ProfileScreen() {
         <Text style={styles.subtitle}>Tap an entry to revisit it</Text>
 
         <View style={styles.entries}>
-          {journalEntries.map((entry) => (
+          {allEntries.map((entry) => (
             <JournalCard key={entry.id} entry={entry} styles={styles} />
           ))}
         </View>

@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { journalEntries } from '@/constants/journal-entries';
 import { useJournalDrafts } from '@/contexts/journal-drafts';
 
 const DESIGN_WIDTH = 572;
@@ -56,7 +55,7 @@ const colors = {
 
 export default function CalendarScreen() {
   const today = useMemo(() => new Date(), []);
-  const { drafts } = useJournalDrafts();
+  const { allEntries, drafts } = useJournalDrafts();
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [picker, setPicker] = useState<'month' | 'year' | null>(null);
@@ -68,9 +67,11 @@ export default function CalendarScreen() {
   const entryMethodByDate = useMemo(
     () =>
       new Map(
-        journalEntries.map((entry) => [entry.id, entry.badgeMethod] as const)
+        allEntries
+          .filter((entry) => entry.badges.length > 0)
+          .map((entry) => [entry.id, entry.badgeMethod] as const)
       ),
-    []
+    [allEntries]
   );
   const calendarDays = useMemo(
     () => getCalendarDays(selectedYear, selectedMonth, today),
@@ -84,8 +85,8 @@ export default function CalendarScreen() {
     (draft) => draft.trim().length > 0
   );
   const streakDays = useMemo(
-    () => getCurrentStreak(today, hasTodayDraft),
-    [hasTodayDraft, today]
+    () => getCurrentStreak(today, hasTodayDraft, allEntries),
+    [allEntries, hasTodayDraft, today]
   );
 
   if (!fontsLoaded) {
@@ -278,8 +279,12 @@ function getYearOptions(currentYear: number) {
   return Array.from({ length: 9 }, (_, index) => currentYear - 4 + index);
 }
 
-function getCurrentStreak(today: Date, hasTodayDraft: boolean) {
-  const entryDates = new Set(journalEntries.map((entry) => entry.id));
+function getCurrentStreak(
+  today: Date,
+  hasTodayDraft: boolean,
+  entries: { id: string }[]
+) {
+  const entryDates = new Set(entries.map((entry) => entry.id));
   const todayKey = formatDateKey(today);
 
   if (hasTodayDraft) {

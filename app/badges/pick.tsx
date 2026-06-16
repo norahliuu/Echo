@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StrengthBadge, strengthBadges } from '@/constants/strength-badges';
+import { useJournalDrafts } from '@/contexts/journal-drafts';
 
 const DESIGN_WIDTH = 572;
 const MAX_SELECTED = 2;
@@ -48,6 +49,7 @@ const colors = {
 
 export default function PickBadgesScreen() {
   const router = useRouter();
+  const { saveManualBadgeEntry } = useJournalDrafts();
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
@@ -165,7 +167,14 @@ export default function PickBadgesScreen() {
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.replace('/(tabs)/collection')}
+          onPress={() => {
+            if (selectedNames.length === 0) {
+              return;
+            }
+
+            saveManualBadgeEntry(selectedNames, notes);
+            router.replace('/(tabs)/collection');
+          }}
           style={[
             styles.addButton,
             selectedNames.length === 0 && styles.addButtonDisabled,

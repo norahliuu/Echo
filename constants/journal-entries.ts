@@ -16,6 +16,7 @@ export type JournalEntry = {
   preview: string;
   happiest: string;
   mind: string;
+  bothered?: string;
   badges: JournalBadge[];
 };
 

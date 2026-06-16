@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { journalEntries } from '@/constants/journal-entries';
+import { useJournalDrafts } from '@/contexts/journal-drafts';
 
 const DESIGN_WIDTH = 572;
 
@@ -29,12 +29,13 @@ const colors = {
 export default function ProfileEntryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { allEntries } = useJournalDrafts();
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
   const [fontsLoaded] = useFonts({
     PlayfairDisplay_700Bold,
   });
-  const entry = journalEntries.find((item) => item.id === id) ?? journalEntries[0];
+  const entry = allEntries.find((item) => item.id === id) ?? allEntries[0];
 
   if (!fontsLoaded) {
     return <SafeAreaView edges={['top']} style={styles.screen} />;
@@ -67,7 +68,12 @@ export default function ProfileEntryScreen() {
         <Section
           body={entry.mind}
           styles={styles}
-          title="What’s been on your mind?"
+          title="What concern has been on your mind today?"
+        />
+        <Section
+          body={entry.bothered}
+          styles={styles}
+          title="Some thoughts ..."
         />
 
         <Text style={styles.sectionTitle}>Badges earned today</Text>
@@ -110,10 +116,14 @@ function Section({
   styles,
   title,
 }: {
-  body: string;
+  body?: string;
   styles: ReturnType<typeof makeStyles>;
   title: string;
 }) {
+  if (!body?.trim()) {
+    return null;
+  }
+
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>

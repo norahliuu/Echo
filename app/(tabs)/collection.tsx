@@ -8,10 +8,9 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { strengthBadges, StrengthBadge } from '@/constants/strength-badges';
+import { useJournalDrafts } from '@/contexts/journal-drafts';
 
 const DESIGN_WIDTH = 572;
-
-const unlockedCount = strengthBadges.filter((badge) => badge.unlocked).length;
 
 const colors = {
   cream: '#fcf8e8',
@@ -38,6 +37,7 @@ const colors = {
 };
 
 export default function CollectionScreen() {
+  const { badgeCounts, credits } = useJournalDrafts();
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
   const [fontsLoaded] = useFonts({
@@ -53,17 +53,22 @@ export default function CollectionScreen() {
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>My collection</Text>
-          <Text style={styles.credits}>340 credits</Text>
+          <Text style={styles.credits}>{credits} credits</Text>
         </View>
 
         <View style={styles.grid}>
           {strengthBadges.map((badge) => (
-            <BadgeCard key={badge.name} badge={badge} styles={styles} />
+            <BadgeCard
+              count={badgeCounts[badge.name] ?? 0}
+              key={badge.name}
+              badge={badge}
+              styles={styles}
+            />
           ))}
         </View>
 
         <Text style={styles.summary}>
-          {unlockedCount} of 24 character strengths unlocked
+          {strengthBadges.filter((badge) => (badgeCounts[badge.name] ?? 0) > 0).length} of 24 character strengths unlocked
         </Text>
       </View>
     </SafeAreaView>
@@ -72,15 +77,18 @@ export default function CollectionScreen() {
 
 function BadgeCard({
   badge,
+  count,
   styles,
 }: {
   badge: StrengthBadge;
+  count: number;
   styles: ReturnType<typeof makeStyles>;
 }) {
-  const tileStyle = badge.unlocked
+  const unlocked = count > 0;
+  const tileStyle = unlocked
     ? [styles.tile, styles.unlockedTile, styles[`tile_${badge.tone}`]]
     : [styles.tile, styles.lockedTile];
-  const iconColor = badge.unlocked
+  const iconColor = unlocked
     ? colors[`icon${capitalize(badge.tone)}` as keyof typeof colors]
     : colors.lockedLabel;
 
@@ -92,13 +100,13 @@ function BadgeCard({
           size={styles.iconSize}
           color={iconColor}
         />
-        {badge.unlocked && badge.count ? (
-          <Text style={[styles.count, { color: iconColor }]}>x{badge.count}</Text>
+        {unlocked ? (
+          <Text style={[styles.count, { color: iconColor }]}>x{count}</Text>
         ) : null}
       </View>
       <Text
         numberOfLines={2}
-        style={[styles.badgeName, !badge.unlocked && styles.lockedName]}
+        style={[styles.badgeName, !unlocked && styles.lockedName]}
       >
         {badge.name}
       </Text>
