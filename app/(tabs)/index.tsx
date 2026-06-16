@@ -3,17 +3,20 @@ import {
   PlayfairDisplay_700Bold,
   useFonts,
 } from '@expo-google-fonts/playfair-display';
+import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { todayPrompts, TodayPrompt } from '@/constants/today-prompts';
+import { useJournalDrafts } from '@/contexts/journal-drafts';
 
 const DESIGN_WIDTH = 572;
 
@@ -28,6 +31,8 @@ const colors = {
 };
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const { drafts } = useJournalDrafts();
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
   const [fontsLoaded] = useFonts({
@@ -57,21 +62,16 @@ export default function HomeScreen() {
           <Text style={styles.date}>{today}</Text>
         </View>
 
-        <PromptBlock
-          title="3 things that made you happiest today"
-          inputHeight={170}
-          styles={styles}
-        />
-        <PromptBlock
-          title="What's been on your mind?"
-          inputHeight={170}
-          styles={styles}
-        />
-        <PromptBlock
-          title="One thing that bothered you"
-          inputHeight={170}
-          styles={styles}
-        />
+        {todayPrompts.map((prompt) => (
+          <PromptBlock
+            key={prompt.id}
+            draft={drafts[prompt.id]}
+            inputHeight={170}
+            onPress={() => router.push(`/journal/${prompt.id}`)}
+            prompt={prompt}
+            styles={styles}
+          />
+        ))}
 
         <View style={styles.actions}>
           <Pressable style={[styles.actionButton, styles.pickButton]}>
@@ -88,26 +88,37 @@ export default function HomeScreen() {
 }
 
 function PromptBlock({
-  title,
+  draft,
   inputHeight,
+  onPress,
+  prompt,
   styles,
 }: {
-  title: string;
+  draft: string;
   inputHeight: number;
+  onPress: () => void;
+  prompt: TodayPrompt;
   styles: ReturnType<typeof makeStyles>;
 }) {
+  const hasDraft = draft.trim().length > 0;
+
   return (
     <View style={styles.promptBlock}>
-      <Text style={styles.promptTitle}>{title}</Text>
-      <View style={[styles.inputShadow, { height: styles.scale(inputHeight) }]}>
-        <TextInput
-          multiline
-          placeholder="Type here..."
-          placeholderTextColor={colors.placeholder}
-          style={styles.input}
-          textAlignVertical="top"
-        />
-      </View>
+      <Text style={styles.promptTitle}>{prompt.title}</Text>
+      <Pressable
+        accessibilityLabel={`Write about ${prompt.title}`}
+        accessibilityRole="button"
+        onPress={onPress}
+        style={[styles.inputShadow, { height: styles.scale(inputHeight) }]}
+      >
+        <Text
+          numberOfLines={4}
+          style={[styles.previewText, hasDraft && styles.draftText]}
+        >
+          {hasDraft ? draft : 'Type here...'}
+        </Text>
+        {hasDraft ? <View pointerEvents="none" style={styles.fadeOverlay} /> : null}
+      </Pressable>
     </View>
   );
 }
@@ -165,17 +176,31 @@ function makeStyles(width: number) {
         shadowRadius: scale(16),
         width: '100%',
       },
-      input: {
+      previewText: {
         backgroundColor: colors.panel,
         borderRadius: scale(16),
-        color: colors.brown,
+        color: colors.placeholder,
         flex: 1,
         fontSize: scale(29),
-        fontWeight: '700',
+        fontWeight: '400',
         lineHeight: scale(36),
         paddingHorizontal: scale(22),
         paddingTop: scale(21),
         width: '100%',
+      },
+      draftText: {
+        color: '#767676',
+        opacity: 0.76,
+      },
+      fadeOverlay: {
+        backgroundColor: 'rgba(251, 238, 217, 0.82)',
+        borderBottomLeftRadius: scale(16),
+        borderBottomRightRadius: scale(16),
+        bottom: 0,
+        height: scale(42),
+        left: 0,
+        position: 'absolute',
+        right: 0,
       },
       actions: {
         flexDirection: 'row',
