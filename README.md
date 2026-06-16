@@ -38,6 +38,24 @@ Echo will be a growing mirror where you can can see yourself improve and envolve
    npx expo start
    ```
 
+3. Start the local AI backend
+
+   Copy the example environment file and add your real Gemini API key:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   Then edit `.env.local` and replace `your-gemini-api-key-here`.
+
+   In a second terminal, run:
+
+   ```bash
+   npm run api
+   ```
+
+   The Expo app calls this backend at `http://localhost:8787` by default. If you test on a physical phone, set `API_HOST=0.0.0.0` and set `EXPO_PUBLIC_ECHO_API_URL` to your computer's LAN address, for example `http://192.168.1.20:8787`.
+
 In the output, you'll find options to open the app in a
 
 - [development build](https://docs.expo.dev/develop/development-builds/introduction/)

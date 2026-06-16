@@ -11,6 +11,7 @@ import {
 import { JournalEntry, journalEntries, JournalBadge } from '@/constants/journal-entries';
 import { strengthBadges } from '@/constants/strength-badges';
 import { TodayPromptId } from '@/constants/today-prompts';
+import { AiRevealResult } from '@/services/ai-reveal';
 
 type Drafts = Record<TodayPromptId, string>;
 
@@ -32,6 +33,7 @@ type JournalDraftsContextValue = StoredState & {
     selectedBadgeNames: string[],
     notes: Record<string, string>
   ) => void;
+  saveAiBadgeEntry: (result: AiRevealResult) => void;
   setDraft: (id: TodayPromptId, text: string) => void;
 };
 
@@ -108,9 +110,42 @@ export function JournalDraftsProvider({ children }: PropsWithChildren) {
         notes: Record<string, string>
       ) => {
         setState((current) => {
-          const entry = buildTodayEntry(current.drafts, selectedBadgeNames, notes);
+          const entry = buildTodayEntry({
+            badgeMethod: 'manual',
+            drafts: current.drafts,
+            notes,
+            selectedBadgeNames,
+          });
           const entries = [
             entry,
+            ...current.entries.filter((item) => item.id !== entry.id),
+          ];
+
+          return {
+            ...current,
+            badgeCounts: deriveBadgeCounts(entries),
+            credits: current.credits + selectedBadgeNames.length * 10,
+            entries,
+          };
+        });
+      },
+      saveAiBadgeEntry: (result: AiRevealResult) => {
+        setState((current) => {
+          const selectedBadgeNames = result.strengths.map((strength) => strength.name);
+          const notes = Object.fromEntries(
+            result.strengths.map((strength) => [strength.name, strength.note])
+          );
+          const entry = buildTodayEntry({
+            badgeMethod: 'ai',
+            drafts: current.drafts,
+            notes,
+            selectedBadgeNames,
+          });
+          const entries = [
+            {
+              ...entry,
+              preview: result.displaySummary || entry.preview,
+            },
             ...current.entries.filter((item) => item.id !== entry.id),
           ];
 
@@ -247,11 +282,17 @@ function buildDraftEntry(drafts: Drafts): StoredJournalEntry | null {
   };
 }
 
-function buildTodayEntry(
-  drafts: Drafts,
-  selectedBadgeNames: string[],
-  notes: Record<string, string>
-): StoredJournalEntry {
+function buildTodayEntry({
+  badgeMethod,
+  drafts,
+  notes,
+  selectedBadgeNames,
+}: {
+  badgeMethod: 'manual' | 'ai';
+  drafts: Drafts;
+  notes: Record<string, string>;
+  selectedBadgeNames: string[];
+}): StoredJournalEntry {
   const date = new Date();
   const badges: JournalBadge[] = [];
 
@@ -272,7 +313,7 @@ function buildTodayEntry(
   });
 
   return {
-    badgeMethod: 'manual',
+    badgeMethod,
     badges,
     bothered: drafts.bothered,
     creditsEarned: selectedBadgeNames.length * 10,

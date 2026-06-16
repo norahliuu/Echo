@@ -4,7 +4,7 @@ import {
 } from '@expo-google-fonts/playfair-display';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMemo } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { strengthBadges, StrengthBadge } from '@/constants/strength-badges';
@@ -50,7 +50,10 @@ export default function CollectionScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
-      <View style={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <Text style={styles.title}>My collection</Text>
           <Text style={styles.credits}>{credits} credits</Text>
@@ -70,7 +73,7 @@ export default function CollectionScreen() {
         <Text style={styles.summary}>
           {strengthBadges.filter((badge) => (badgeCounts[badge.name] ?? 0) > 0).length} of 24 character strengths unlocked
         </Text>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -136,10 +139,9 @@ function makeStyles(width: number) {
         flex: 1,
       },
       content: {
-        flex: 1,
         paddingHorizontal: pagePadding,
         paddingTop: scale(24),
-        paddingBottom: scale(14),
+        paddingBottom: scale(32),
       },
       header: {
         alignItems: 'center',
@@ -240,8 +242,7 @@ function makeStyles(width: number) {
         fontSize: scale(18),
         fontWeight: '900',
         letterSpacing: 0,
-        marginTop: 'auto',
-        paddingTop: scale(4),
+        marginTop: scale(20),
         textAlign: 'center',
       },
     }),

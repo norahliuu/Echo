@@ -4,8 +4,9 @@ import {
   useFonts,
 } from '@expo-google-fonts/playfair-display';
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { todayPrompts, TodayPrompt } from '@/constants/today-prompts';
 import { useJournalDrafts } from '@/contexts/journal-drafts';
+import { analyzeJournalWithAi } from '@/services/ai-reveal';
 
 const DESIGN_WIDTH = 572;
 
@@ -32,7 +34,8 @@ const colors = {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { drafts } = useJournalDrafts();
+  const { drafts, saveAiBadgeEntry } = useJournalDrafts();
+  const [isRevealing, setIsRevealing] = useState(false);
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
   const [fontsLoaded] = useFonts({
@@ -81,9 +84,34 @@ export default function HomeScreen() {
           >
             <Text style={styles.pickButtonText}>Pick badges{'\n'}myself</Text>
           </Pressable>
-          <Pressable style={[styles.actionButton, styles.revealButton]}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={isRevealing}
+            onPress={async () => {
+              try {
+                setIsRevealing(true);
+                const result = await analyzeJournalWithAi(drafts);
+                saveAiBadgeEntry(result);
+                router.push('/(tabs)/collection');
+              } catch (error) {
+                Alert.alert(
+                  'AI reveal failed',
+                  error instanceof Error ? error.message : 'Please try again.'
+                );
+              } finally {
+                setIsRevealing(false);
+              }
+            }}
+            style={[
+              styles.actionButton,
+              styles.revealButton,
+              isRevealing && styles.disabledButton,
+            ]}
+          >
             <Text style={styles.sparkle}>✣</Text>
-            <Text style={styles.revealButtonText}>AI reveal</Text>
+            <Text style={styles.revealButtonText}>
+              {isRevealing ? 'Revealing' : 'AI reveal'}
+            </Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -225,6 +253,9 @@ function makeStyles(width: number) {
         backgroundColor: colors.deepBrown,
         flexDirection: 'row',
         gap: scale(13),
+      },
+      disabledButton: {
+        opacity: 0.64,
       },
       pickButtonText: {
         color: colors.brown,
