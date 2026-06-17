@@ -85,7 +85,7 @@ async function analyzeJournal(body, apiKey) {
     happiest: body?.happiest ?? '',
     thoughts: body?.bothered ?? '',
   };
-  const model = process.env.GEMINI_MODEL ?? 'gemini-1.5-flash';
+  const model = process.env.GEMINI_MODEL ?? 'gemini-2.0-flash';
   const geminiUrl = `${GEMINI_API_BASE_URL}/models/${model}:generateContent?key=${apiKey}`;
 
   const geminiResponse = await fetch(geminiUrl, {
