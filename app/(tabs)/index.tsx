@@ -6,7 +6,6 @@ import {
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -34,7 +33,12 @@ const colors = {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { drafts, saveAiBadgeEntry } = useJournalDrafts();
+  const {
+    drafts,
+    failAiReveal,
+    setPendingAiReveal,
+    startAiReveal,
+  } = useJournalDrafts();
   const [isRevealing, setIsRevealing] = useState(false);
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
@@ -88,14 +92,15 @@ export default function HomeScreen() {
             accessibilityRole="button"
             disabled={isRevealing}
             onPress={async () => {
+              startAiReveal();
+              router.push('/ai-reveal' as Parameters<typeof router.push>[0]);
+
               try {
                 setIsRevealing(true);
                 const result = await analyzeJournalWithAi(drafts);
-                saveAiBadgeEntry(result);
-                router.push('/(tabs)/collection');
+                setPendingAiReveal(result);
               } catch (error) {
-                Alert.alert(
-                  'AI reveal failed',
+                failAiReveal(
                   error instanceof Error ? error.message : 'Please try again.'
                 );
               } finally {

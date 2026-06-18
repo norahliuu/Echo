@@ -28,12 +28,18 @@ type StoredState = {
 };
 
 type JournalDraftsContextValue = StoredState & {
+  aiRevealError: string | null;
+  aiRevealStatus: 'idle' | 'loading' | 'error';
   allEntries: StoredJournalEntry[];
+  pendingAiReveal: AiRevealResult | null;
+  failAiReveal: (message: string) => void;
   saveManualBadgeEntry: (
     selectedBadgeNames: string[],
     notes: Record<string, string>
   ) => void;
   saveAiBadgeEntry: (result: AiRevealResult) => void;
+  startAiReveal: () => void;
+  setPendingAiReveal: (result: AiRevealResult | null) => void;
   setDraft: (id: TodayPromptId, text: string) => void;
 };
 
@@ -60,6 +66,10 @@ const JournalDraftsContext = createContext<JournalDraftsContextValue | undefined
 
 export function JournalDraftsProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<StoredState>(initialState);
+  const [pendingAiReveal, setPendingAiReveal] = useState<AiRevealResult | null>(null);
+  const [aiRevealStatus, setAiRevealStatus] =
+    useState<JournalDraftsContextValue['aiRevealStatus']>('idle');
+  const [aiRevealError, setAiRevealError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -104,7 +114,15 @@ export function JournalDraftsProvider({ children }: PropsWithChildren) {
   const value = useMemo(
     () => ({
       ...state,
+      aiRevealError,
+      aiRevealStatus,
       allEntries: mergeEntries(state.entries, state.drafts),
+      failAiReveal: (message: string) => {
+        setPendingAiReveal(null);
+        setAiRevealError(message);
+        setAiRevealStatus('error');
+      },
+      pendingAiReveal,
       saveManualBadgeEntry: (
         selectedBadgeNames: string[],
         notes: Record<string, string>
@@ -166,8 +184,18 @@ export function JournalDraftsProvider({ children }: PropsWithChildren) {
           },
         }));
       },
+      setPendingAiReveal: (result: AiRevealResult | null) => {
+        setPendingAiReveal(result);
+        setAiRevealError(null);
+        setAiRevealStatus(result ? 'idle' : 'idle');
+      },
+      startAiReveal: () => {
+        setPendingAiReveal(null);
+        setAiRevealError(null);
+        setAiRevealStatus('loading');
+      },
     }),
-    [state]
+    [aiRevealError, aiRevealStatus, pendingAiReveal, state]
   );
 
   return (

@@ -7,13 +7,17 @@ export type AiRevealResult = {
   strengths: {
     confidence: number;
     evidence: string;
+    journalQuote: string;
     name: string;
     note: string;
   }[];
 };
 
 const API_BASE_URL =
-  process.env.EXPO_PUBLIC_ECHO_API_URL ?? 'http://localhost:8787';
+  (process.env.EXPO_PUBLIC_ECHO_API_URL ?? 'http://localhost:8787').replace(
+    /\/$/,
+    ''
+  );
 
 export async function analyzeJournalWithAi(
   drafts: JournalDrafts

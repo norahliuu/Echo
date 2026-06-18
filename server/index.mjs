@@ -2,6 +2,9 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+loadEnvFile('.env.local');
+loadEnvFile('.env');
+
 const PORT = Number(process.env.API_PORT ?? 8787);
 const HOST = process.env.API_HOST ?? '127.0.0.1';
 const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
@@ -31,9 +34,7 @@ const CHARACTER_STRENGTHS = [
   'Humor',
   'Spirituality',
 ];
-
-loadEnvFile('.env.local');
-loadEnvFile('.env');
+const STRENGTH_GUIDE = readJsonFile('server/character-strength-guide.json');
 
 const server = createServer(async (request, response) => {
   setCorsHeaders(response);
@@ -88,8 +89,11 @@ async function analyzeJournal(body, apiKey) {
   const model = process.env.GEMINI_MODEL ?? 'gemini-2.0-flash';
   const geminiUrl = `${GEMINI_API_BASE_URL}/models/${model}:generateContent?key=${apiKey}`;
 
-  const geminiResponse = await fetch(geminiUrl, {
-    body: JSON.stringify({
+  let geminiResponse;
+
+  try {
+    geminiResponse = await fetch(geminiUrl, {
+      body: JSON.stringify({
       contents: [
         {
           role: 'user',
@@ -99,13 +103,23 @@ async function analyzeJournal(body, apiKey) {
                 'You analyze private journal reflections and identify VIA character strengths.',
                 'Choose 1 or 2 strengths only.',
                 'Only choose from the supplied strength list.',
+                'Use the supplied strengthGuide definitions, evidence patterns, weak evidence patterns, counter examples, and reflection questions to decide.',
+                'Do not rely on outside lookup for character strength definitions.',
+                'When a strengthGuide entry exists for a strength, prioritize that guide over general knowledge.',
                 'Be warm, concise, non-clinical, and age-appropriate.',
+                'Write directly to the user in second person.',
+                'Never say "the user", "Norah", "they", or "them" when referring to the user.',
+                'Use second person phrasing such as "you..." and "your...".',
                 'Do not diagnose, give therapy, or overstate certainty.',
-                'Use the journal as evidence, but do not quote long private passages.',
+                "For each strength, journalQuote must be copied verbatim from one of Norah's journal fields under 18 words.",
+                'Do not write interpretation, summary, or third-person language in journalQuote.',
+                'journalQuote must not explain, summarize, or mention character strengths.',
+                'Use evidence to explain the strength in your own words, addressed to Norah.',
                 'Return JSON that matches the schema.',
                 '',
                 JSON.stringify({
                 characterStrengths: CHARACTER_STRENGTHS,
+                strengthGuide: STRENGTH_GUIDE,
                 journal,
               }),
               ].join('\n'),
@@ -138,23 +152,32 @@ async function analyzeJournal(body, apiKey) {
                   evidence: {
                     type: 'string',
                   },
+                  journalQuote: {
+                    type: 'string',
+                  },
                   note: {
                     type: 'string',
                   },
                 },
-                required: ['name', 'confidence', 'evidence', 'note'],
+                required: ['name', 'confidence', 'evidence', 'journalQuote', 'note'],
               },
             },
           },
           required: ['strengths', 'displaySummary'],
         },
       },
-    }),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    method: 'POST',
-  });
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      method: 'POST',
+    });
+  } catch (error) {
+    const cause = error instanceof Error && error.cause instanceof Error
+      ? `: ${error.cause.message}`
+      : '';
+    throw new Error(`Gemini network request failed${cause}`);
+  }
 
   const payload = await geminiResponse.json();
 
@@ -168,7 +191,69 @@ async function analyzeJournal(body, apiKey) {
     throw new Error('Gemini returned no analysis text');
   }
 
-  return JSON.parse(text);
+  return normalizeAnalysis(JSON.parse(text), journal);
+}
+
+function normalizeAnalysis(analysis, journal) {
+  return {
+    ...analysis,
+    displaySummary: rewriteToSecondPerson(analysis.displaySummary ?? ''),
+    strengths: (analysis.strengths ?? []).map((strength, index) => ({
+      ...strength,
+      evidence: rewriteToSecondPerson(strength.evidence ?? ''),
+      journalQuote: selectJournalQuote(strength.journalQuote ?? '', journal, index),
+      note: rewriteToSecondPerson(strength.note ?? ''),
+    })),
+  };
+}
+
+function rewriteToSecondPerson(text) {
+  return text
+    .replace(/\bNorah,\s*/g, '')
+    .replace(/\bNorah\b/g, 'you')
+    .replace(/\b[Tt]he user\b/g, 'you')
+    .replace(/\b[Tt]his user\b/g, 'you')
+    .replace(/\b[Tt]heir\b/g, 'your')
+    .replace(/\b[Tt]heirs\b/g, 'yours')
+    .replace(/\b[Tt]hey are\b/g, 'you are')
+    .replace(/\b[Tt]hey\b/g, 'you')
+    .replace(/\b[Tt]hem\b/g, 'you');
+}
+
+function normalizeQuote(text) {
+  return text
+    .replace(/^["“]+|["”]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function selectJournalQuote(candidate, journal, index) {
+  const quote = normalizeQuote(candidate);
+  const fields = [journal.happiest, journal.concern, journal.thoughts]
+    .map((value) => normalizeQuote(value ?? ''))
+    .filter(Boolean);
+
+  if (!fields.length) {
+    return '';
+  }
+
+  const exactMatch = fields.find((field) => field.includes(quote));
+
+  if (quote && exactMatch && !/\bthe user\b/i.test(quote)) {
+    return quote;
+  }
+
+  return makeQuoteExcerpt(fields[index % fields.length]);
+}
+
+function makeQuoteExcerpt(text) {
+  const cleaned = normalizeQuote(text);
+
+  if (cleaned.length <= 90) {
+    return cleaned;
+  }
+
+  return `${cleaned.slice(0, 42).trim()}.....${cleaned.slice(-42).trim()}`;
 }
 
 function extractGeminiText(payload) {
@@ -245,4 +330,9 @@ function loadEnvFile(fileName) {
       process.env[key] = value;
     }
   });
+}
+
+function readJsonFile(fileName) {
+  const path = resolve(process.cwd(), fileName);
+  return JSON.parse(readFileSync(path, 'utf8'));
 }

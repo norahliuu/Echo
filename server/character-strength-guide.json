@@ -1,0 +1,244 @@
+{
+  "strengths": [
+    {
+      "name": "Creativity",
+      "virtue": "Wisdom",
+      "definition": "Thinking of novel and productive ways to approach situations, problems, or opportunities.",
+      "keywords": ["create", "invent", "design", "imagine", "innovate", "experiment"],
+      "evidence_patterns": ["finding a unique solution", "generating original ideas", "trying a new approach", "designing something new", "thinking outside conventional methods"],
+      "weak_evidence_patterns": ["liking art", "enjoying creative work"],
+      "counter_examples": ["simply completing a task", "following instructions exactly", "repeating an existing solution"],
+      "reflection_questions": ["Did the user generate an original idea?", "Did the user approach a problem differently?"]
+    },
+    {
+      "name": "Curiosity",
+      "virtue": "Wisdom",
+      "definition": "Taking an active interest in ongoing experience and seeking new knowledge or understanding.",
+      "keywords": ["explore", "learn", "discover", "question", "wonder", "investigate"],
+      "evidence_patterns": ["asking thoughtful questions", "exploring unfamiliar topics", "trying something new", "researching a subject", "seeking understanding"],
+      "weak_evidence_patterns": ["mentioning information", "being exposed to new things"],
+      "counter_examples": ["memorizing facts without interest", "passively receiving information"],
+      "reflection_questions": ["Did the user actively seek understanding?", "Did the user show interest in something unfamiliar?"]
+    },
+    {
+      "name": "Judgment",
+      "virtue": "Wisdom",
+      "definition": "Thinking things through carefully and examining situations from multiple perspectives before reaching conclusions.",
+      "keywords": ["evaluate", "analyze", "reason", "consider", "reflect", "weigh"],
+      "evidence_patterns": ["considering multiple viewpoints", "revising an opinion", "careful decision-making", "evaluating evidence", "critical thinking"],
+      "weak_evidence_patterns": ["having an opinion", "making a quick decision"],
+      "counter_examples": ["jumping to conclusions", "accepting claims without reflection"],
+      "reflection_questions": ["Did the user consider alternatives?", "Did they evaluate evidence before deciding?"]
+    },
+    {
+      "name": "Love of learning",
+      "virtue": "Wisdom",
+      "definition": "Seeking, practicing, and mastering new skills, topics, or bodies of knowledge.",
+      "keywords": ["study", "learn", "master", "practice", "improve", "knowledge"],
+      "evidence_patterns": ["learning a new skill", "studying beyond requirements", "practicing deliberately", "developing expertise", "enjoying the process of learning"],
+      "weak_evidence_patterns": ["attending class", "completing required work"],
+      "counter_examples": ["learning only to avoid punishment", "minimal engagement with learning"],
+      "reflection_questions": ["Did the user actively pursue learning?", "Did they show enjoyment of growth?"]
+    },
+    {
+      "name": "Perspective",
+      "virtue": "Wisdom",
+      "definition": "Seeing the bigger picture and offering thoughtful insight that helps make sense of experience.",
+      "keywords": ["perspective", "wisdom", "insight", "big picture", "guidance"],
+      "evidence_patterns": ["connecting experiences", "offering thoughtful advice", "seeing long-term implications", "understanding broader context"],
+      "weak_evidence_patterns": ["stating facts", "sharing opinions"],
+      "counter_examples": ["focusing only on immediate concerns", "ignoring context"],
+      "reflection_questions": ["Did the user demonstrate broader understanding?", "Did they connect the experience to a larger lesson?"]
+    },
+    {
+      "name": "Bravery",
+      "virtue": "Courage",
+      "definition": "Facing fear, difficulty, uncertainty, or social risk in order to do what matters.",
+      "keywords": ["brave", "courage", "fear", "risk", "stand up", "try anyway"],
+      "evidence_patterns": ["doing something despite fear", "speaking up when it felt hard", "facing an uncomfortable situation", "taking a principled risk", "trying again after intimidation"],
+      "weak_evidence_patterns": ["doing something easy", "taking a risk for attention"],
+      "counter_examples": ["avoiding the situation entirely", "acting recklessly without purpose", "pressuring someone else to take the risk"],
+      "reflection_questions": ["Did the user act despite fear or discomfort?", "Was there a meaningful risk or challenge?"]
+    },
+    {
+      "name": "Honesty",
+      "virtue": "Courage",
+      "definition": "Being truthful, authentic, and responsible in words, actions, and self-presentation.",
+      "keywords": ["honest", "truth", "authentic", "admit", "sincere", "real"],
+      "evidence_patterns": ["telling the truth when it was difficult", "admitting a mistake", "being authentic about feelings", "taking responsibility", "refusing to mislead others"],
+      "weak_evidence_patterns": ["sharing a preference", "being blunt without care"],
+      "counter_examples": ["hiding important information", "exaggerating for approval", "using truth as an excuse to hurt someone"],
+      "reflection_questions": ["Did the user choose truthfulness or authenticity?", "Did they take responsibility for their actions?"]
+    },
+    {
+      "name": "Perseverance",
+      "virtue": "Courage",
+      "definition": "Continuing effort toward a worthwhile goal despite obstacles, boredom, delay, or difficulty.",
+      "keywords": ["persist", "finish", "keep going", "effort", "practice", "determined"],
+      "evidence_patterns": ["sticking with a hard task", "finishing despite obstacles", "returning after a setback", "practicing through frustration", "sustained effort over time"],
+      "weak_evidence_patterns": ["being busy", "completing something easy"],
+      "counter_examples": ["quitting immediately", "forcing effort toward a harmful goal", "avoiding feedback while repeating the same mistake"],
+      "reflection_questions": ["Did the user continue despite difficulty?", "Was the effort directed toward a meaningful goal?"]
+    },
+    {
+      "name": "Zest",
+      "virtue": "Courage",
+      "definition": "Approaching life with energy, enthusiasm, vitality, and full-hearted engagement.",
+      "keywords": ["energy", "excited", "enthusiastic", "alive", "motivated", "engaged"],
+      "evidence_patterns": ["showing lively engagement", "bringing energy to an activity", "feeling fully present", "approaching the day with enthusiasm", "actively participating with vitality"],
+      "weak_evidence_patterns": ["being merely busy", "feeling briefly entertained"],
+      "counter_examples": ["going through the motions", "burning out from overcommitment", "seeking stimulation without purpose"],
+      "reflection_questions": ["Did the user show energized engagement?", "Did they describe feeling alive or fully involved?"]
+    },
+    {
+      "name": "Love",
+      "virtue": "Humanity",
+      "definition": "Valuing close relationships and showing mutual care, warmth, trust, and commitment.",
+      "keywords": ["love", "care", "close", "family", "friend", "connection"],
+      "evidence_patterns": ["nurturing a close relationship", "receiving care with openness", "showing affection or commitment", "prioritizing someone important", "deepening trust"],
+      "weak_evidence_patterns": ["liking someone casually", "brief social interaction"],
+      "counter_examples": ["possessiveness", "people-pleasing without mutual care", "using affection to control someone"],
+      "reflection_questions": ["Did the user show mutual care in a close relationship?", "Was there warmth, trust, or commitment?"]
+    },
+    {
+      "name": "Kindness",
+      "virtue": "Humanity",
+      "definition": "Doing helpful, generous, considerate, or compassionate acts for others.",
+      "keywords": ["help", "kind", "support", "generous", "care", "compassion"],
+      "evidence_patterns": ["helping someone in need", "offering support", "being considerate of another person's feelings", "doing a generous act", "showing compassion"],
+      "weak_evidence_patterns": ["being polite only", "doing a favor for reward"],
+      "counter_examples": ["helping to gain control", "ignoring one's own boundaries repeatedly", "performing kindness only for praise"],
+      "reflection_questions": ["Did the user act for someone else's well-being?", "Was the action considerate or compassionate?"]
+    },
+    {
+      "name": "Social Intelligence",
+      "virtue": "Humanity",
+      "definition": "Understanding emotions, motives, social cues, and what different people may need in a situation.",
+      "keywords": ["understand", "feelings", "empathy", "social", "notice", "aware"],
+      "evidence_patterns": ["reading someone's emotions accurately", "adjusting communication to a situation", "understanding group dynamics", "recognizing one's own emotional state", "responding tactfully"],
+      "weak_evidence_patterns": ["being around people", "guessing what others think without evidence"],
+      "counter_examples": ["misreading social cues and not reflecting", "manipulating emotions", "ignoring others' boundaries"],
+      "reflection_questions": ["Did the user notice emotions or social context?", "Did they respond with emotional awareness?"]
+    },
+    {
+      "name": "Teamwork",
+      "virtue": "Justice",
+      "definition": "Contributing responsibly to a group and working cooperatively toward shared goals.",
+      "keywords": ["team", "together", "collaborate", "group", "contribute", "cooperate"],
+      "evidence_patterns": ["cooperating with others", "doing one's part in a group", "supporting shared goals", "balancing personal needs with team needs", "helping a group function better"],
+      "weak_evidence_patterns": ["being assigned to a group", "working near other people"],
+      "counter_examples": ["letting others carry the work", "dominating the group", "undermining shared goals"],
+      "reflection_questions": ["Did the user contribute to a shared effort?", "Did they support cooperation or group responsibility?"]
+    },
+    {
+      "name": "Fairness",
+      "virtue": "Justice",
+      "definition": "Treating people equitably and making decisions without favoritism or unfair bias.",
+      "keywords": ["fair", "equal", "justice", "include", "rights", "balanced"],
+      "evidence_patterns": ["including someone who was left out", "making an impartial decision", "standing against unfair treatment", "sharing credit or resources fairly", "listening to all sides"],
+      "weak_evidence_patterns": ["wanting things to go one's way", "following a rule without considering fairness"],
+      "counter_examples": ["favoring friends unfairly", "ignoring unequal treatment", "using fairness language to avoid accountability"],
+      "reflection_questions": ["Did the user consider what was fair to others?", "Did they reduce bias or exclusion?"]
+    },
+    {
+      "name": "Leadership",
+      "virtue": "Justice",
+      "definition": "Guiding, organizing, or encouraging people toward a shared purpose while supporting the group.",
+      "keywords": ["lead", "organize", "guide", "encourage", "coordinate", "responsibility"],
+      "evidence_patterns": ["organizing a group effort", "encouraging others toward a goal", "taking responsibility for direction", "helping people work together", "setting a constructive example"],
+      "weak_evidence_patterns": ["being in charge by title", "telling people what to do"],
+      "counter_examples": ["controlling others", "taking credit for group work", "leading without listening"],
+      "reflection_questions": ["Did the user help a group move constructively?", "Did they guide while respecting others?"]
+    },
+    {
+      "name": "Forgiveness",
+      "virtue": "Temperance",
+      "definition": "Letting go of excessive resentment and responding to harm with mercy, boundaries, or a willingness to move forward.",
+      "keywords": ["forgive", "let go", "mercy", "resentment", "move on", "repair"],
+      "evidence_patterns": ["choosing not to retaliate", "releasing resentment", "allowing repair after harm", "setting boundaries without bitterness", "seeing a person beyond one mistake"],
+      "weak_evidence_patterns": ["forgetting what happened", "avoiding conflict"],
+      "counter_examples": ["excusing repeated harm without boundaries", "pretending not to be hurt", "revenge disguised as closure"],
+      "reflection_questions": ["Did the user move away from resentment or retaliation?", "Did they keep appropriate boundaries while moving forward?"]
+    },
+    {
+      "name": "Humility",
+      "virtue": "Temperance",
+      "definition": "Having an accurate, grounded view of oneself without needing excessive attention or superiority.",
+      "keywords": ["humble", "modest", "learn from", "not about me", "credit", "listen"],
+      "evidence_patterns": ["giving others credit", "admitting limits", "being open to learning", "not seeking unnecessary praise", "recognizing strengths without superiority"],
+      "weak_evidence_patterns": ["self-criticism", "staying quiet from fear"],
+      "counter_examples": ["putting oneself down", "hiding abilities to avoid discomfort", "false modesty to get reassurance"],
+      "reflection_questions": ["Did the user show accurate self-awareness?", "Did they avoid making the situation about ego or status?"]
+    },
+    {
+      "name": "Prudence",
+      "virtue": "Temperance",
+      "definition": "Making careful, future-aware choices and avoiding unnecessary risks or impulsive harm.",
+      "keywords": ["careful", "plan", "cautious", "think ahead", "avoid risk", "prepare"],
+      "evidence_patterns": ["thinking before acting", "planning for consequences", "choosing a safe path", "preparing responsibly", "delaying action to avoid harm"],
+      "weak_evidence_patterns": ["worrying", "hesitating from fear"],
+      "counter_examples": ["overthinking until no action is taken", "being cautious only to avoid growth", "acting impulsively despite known risks"],
+      "reflection_questions": ["Did the user consider consequences?", "Did they make a careful choice that protected future well-being?"]
+    },
+    {
+      "name": "Self-regulation",
+      "virtue": "Temperance",
+      "definition": "Managing emotions, impulses, habits, attention, or behavior in service of values and goals.",
+      "keywords": ["control", "calm", "discipline", "habit", "pause", "manage"],
+      "evidence_patterns": ["pausing before reacting", "managing a strong emotion", "sticking to a healthy habit", "resisting an impulse", "redirecting attention intentionally"],
+      "weak_evidence_patterns": ["feeling calm by chance", "suppressing emotions without reflection"],
+      "counter_examples": ["ignoring emotions until they build up", "rigid control that causes harm", "giving in to impulse immediately"],
+      "reflection_questions": ["Did the user manage an impulse or emotion?", "Did regulation help them act according to their goals?"]
+    },
+    {
+      "name": "Appreciation of beauty",
+      "virtue": "Transcendence",
+      "definition": "Noticing and valuing beauty, excellence, skill, goodness, or wonder in everyday life.",
+      "keywords": ["beautiful", "awe", "notice", "admire", "excellence", "wonder"],
+      "evidence_patterns": ["pausing to appreciate nature or art", "recognizing excellence in someone's work", "feeling awe or wonder", "noticing small moments of beauty", "being moved by skill or goodness"],
+      "weak_evidence_patterns": ["saying something looks nice", "mentioning a place without appreciation"],
+      "counter_examples": ["using beauty only for status", "envying excellence rather than appreciating it", "rushing past the experience"],
+      "reflection_questions": ["Did the user pause to notice beauty or excellence?", "Did the experience create awe, admiration, or gratitude?"]
+    },
+    {
+      "name": "Gratitude",
+      "virtue": "Transcendence",
+      "definition": "Recognizing and appreciating benefits, kindness, opportunities, or good moments one has received.",
+      "keywords": ["grateful", "thankful", "appreciate", "lucky", "blessed", "thank"],
+      "evidence_patterns": ["expressing thanks", "recognizing help received", "appreciating a small good moment", "noticing support from others", "acknowledging an opportunity"],
+      "weak_evidence_patterns": ["being pleased something happened", "listing positives without appreciation"],
+      "counter_examples": ["taking help for granted", "using gratitude to dismiss real pain", "performing thanks without sincerity"],
+      "reflection_questions": ["Did the user recognize something good received?", "Did they express appreciation or thankfulness?"]
+    },
+    {
+      "name": "Hope",
+      "virtue": "Transcendence",
+      "definition": "Expecting that a better future is possible and taking or imagining pathways toward it.",
+      "keywords": ["hope", "future", "optimistic", "possibility", "look forward", "believe"],
+      "evidence_patterns": ["believing improvement is possible", "imagining a constructive future", "taking steps toward a better outcome", "finding possibility during difficulty", "recovering motivation after discouragement"],
+      "weak_evidence_patterns": ["wishful thinking", "ignoring problems"],
+      "counter_examples": ["denying reality", "waiting passively without action", "toxic positivity that dismisses struggle"],
+      "reflection_questions": ["Did the user see a possible better future?", "Did hope support action, resilience, or meaning?"]
+    },
+    {
+      "name": "Humor",
+      "virtue": "Transcendence",
+      "definition": "Bringing playfulness, lightness, or appropriate laughter to self, others, or difficult moments.",
+      "keywords": ["funny", "laugh", "joke", "playful", "lighten", "humor"],
+      "evidence_patterns": ["helping others laugh kindly", "using humor to ease tension", "finding lightness in a hard moment", "being playful in a connecting way", "not taking oneself too seriously"],
+      "weak_evidence_patterns": ["making any joke", "being entertained"],
+      "counter_examples": ["mocking someone", "using jokes to avoid responsibility", "making light of another person's pain"],
+      "reflection_questions": ["Did humor create connection or healthy lightness?", "Was the humor kind and appropriate?"]
+    },
+    {
+      "name": "Spirituality",
+      "virtue": "Transcendence",
+      "definition": "Connecting experiences to meaning, purpose, faith, values, or something larger than oneself.",
+      "keywords": ["meaning", "purpose", "faith", "spiritual", "values", "larger than myself"],
+      "evidence_patterns": ["reflecting on purpose", "connecting an event to deeply held values", "drawing strength from faith or meaning", "feeling part of something larger", "using beliefs to guide action"],
+      "weak_evidence_patterns": ["mentioning religion without reflection", "using vague inspirational language"],
+      "counter_examples": ["using beliefs to dismiss others", "avoiding responsibility by spiritualizing the problem", "claiming certainty without humility"],
+      "reflection_questions": ["Did the user connect the moment to meaning or purpose?", "Did values, faith, or a larger perspective guide their response?"]
+    }
+  ]
+}

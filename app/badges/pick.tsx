@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BadgeInfoButton, StrengthDefinitionModal } from '@/components/strength-definition-modal';
 import { StrengthBadge, strengthBadges } from '@/constants/strength-badges';
 import { useJournalDrafts } from '@/contexts/journal-drafts';
 
@@ -54,6 +55,7 @@ export default function PickBadgesScreen() {
   const styles = useMemo(() => makeStyles(width), [width]);
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [activeBadge, setActiveBadge] = useState<StrengthBadge | null>(null);
   const [fontsLoaded] = useFonts({
     PlayfairDisplay_400Regular,
     PlayfairDisplay_700Bold,
@@ -110,6 +112,7 @@ export default function PickBadgesScreen() {
                 !selectedNames.includes(badge.name)
               }
               key={badge.name}
+              onInfoPress={() => setActiveBadge(badge)}
               onPress={() => toggleBadge(badge)}
               selected={selectedNames.includes(badge.name)}
               styles={styles}
@@ -183,6 +186,10 @@ export default function PickBadgesScreen() {
           <Text style={styles.addButtonText}>Add to collection</Text>
         </Pressable>
       </ScrollView>
+      <StrengthDefinitionModal
+        badge={activeBadge}
+        onClose={() => setActiveBadge(null)}
+      />
     </SafeAreaView>
   );
 }
@@ -190,12 +197,14 @@ export default function PickBadgesScreen() {
 function BadgeOption({
   badge,
   disabled,
+  onInfoPress,
   onPress,
   selected,
   styles,
 }: {
   badge: StrengthBadge;
   disabled: boolean;
+  onInfoPress: () => void;
   onPress: () => void;
   selected: boolean;
   styles: ReturnType<typeof makeStyles>;
@@ -217,6 +226,12 @@ function BadgeOption({
         disabled && styles.badgeDisabled,
       ]}
     >
+      <BadgeInfoButton
+        color={iconColor}
+        onPress={onInfoPress}
+        size={styles.scale(28)}
+        style={styles.infoButton}
+      />
       <View style={styles.optionTopRow}>
         <MaterialCommunityIcons
           color={iconColor}
@@ -320,7 +335,14 @@ function makeStyles(width: number) {
         justifyContent: 'space-between',
         paddingHorizontal: scale(20),
         paddingVertical: scale(21),
+        position: 'relative',
         width: cardWidth,
+      },
+      infoButton: {
+        position: 'absolute',
+        right: scale(10),
+        top: scale(10),
+        zIndex: 2,
       },
       badgeDisabled: {
         opacity: 0.54,
@@ -329,6 +351,7 @@ function makeStyles(width: number) {
         alignItems: 'flex-start',
         flexDirection: 'row',
         justifyContent: 'space-between',
+        paddingRight: scale(30),
       },
       check: {
         color: colors.brown,

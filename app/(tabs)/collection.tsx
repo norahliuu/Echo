@@ -3,10 +3,11 @@ import {
   useFonts,
 } from '@expo-google-fonts/playfair-display';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BadgeInfoButton, StrengthDefinitionModal } from '@/components/strength-definition-modal';
 import { strengthBadges, StrengthBadge } from '@/constants/strength-badges';
 import { useJournalDrafts } from '@/contexts/journal-drafts';
 
@@ -40,6 +41,7 @@ export default function CollectionScreen() {
   const { badgeCounts, credits } = useJournalDrafts();
   const { width } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(width), [width]);
+  const [activeBadge, setActiveBadge] = useState<StrengthBadge | null>(null);
   const [fontsLoaded] = useFonts({
     PlayfairDisplay_700Bold,
   });
@@ -65,6 +67,7 @@ export default function CollectionScreen() {
               count={badgeCounts[badge.name] ?? 0}
               key={badge.name}
               badge={badge}
+              onInfoPress={() => setActiveBadge(badge)}
               styles={styles}
             />
           ))}
@@ -74,6 +77,10 @@ export default function CollectionScreen() {
           {strengthBadges.filter((badge) => (badgeCounts[badge.name] ?? 0) > 0).length} of 24 character strengths unlocked
         </Text>
       </ScrollView>
+      <StrengthDefinitionModal
+        badge={activeBadge}
+        onClose={() => setActiveBadge(null)}
+      />
     </SafeAreaView>
   );
 }
@@ -81,10 +88,12 @@ export default function CollectionScreen() {
 function BadgeCard({
   badge,
   count,
+  onInfoPress,
   styles,
 }: {
   badge: StrengthBadge;
   count: number;
+  onInfoPress: () => void;
   styles: ReturnType<typeof makeStyles>;
 }) {
   const unlocked = count > 0;
@@ -98,6 +107,12 @@ function BadgeCard({
   return (
     <View style={styles.badgeItem}>
       <View style={tileStyle}>
+        <BadgeInfoButton
+          color={iconColor}
+          onPress={onInfoPress}
+          size={styles.infoIconSize}
+          style={styles.infoButton}
+        />
         <MaterialCommunityIcons
           name={badge.icon}
           size={styles.iconSize}
@@ -133,6 +148,7 @@ function makeStyles(width: number) {
   return {
     scale,
     iconSize: Math.round(tile * 0.52),
+    infoIconSize: Math.max(18, Math.round(tile * 0.25)),
     ...StyleSheet.create({
       screen: {
         backgroundColor: colors.cream,
@@ -180,7 +196,14 @@ function makeStyles(width: number) {
         borderRadius: scale(18),
         height: tile,
         justifyContent: 'center',
+        position: 'relative',
         width: tile,
+      },
+      infoButton: {
+        position: 'absolute',
+        right: scale(5),
+        top: scale(5),
+        zIndex: 2,
       },
       unlockedTile: {
         elevation: 4,
